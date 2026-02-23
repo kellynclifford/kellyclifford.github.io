@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelly Clifford — Storyteller × Strategist × AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Barlow+Condensed:wght@300;400;500;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0d0c0a;
+    --offwhite: #f4f1ec;
+    --accent: #c4501a;
+    --accent2: #1a3a5c;
+    --muted: rgba(13,12,10,0.42);
+    --border: rgba(13,12,10,0.1);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--offwhite);
+    color: var(--black);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transition: transform 0.35s ease, width 0.2s, height 0.2s;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 48px;
+  }
+  .nav-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--black); text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--black); text-decoration: none;
+    opacity: 0.45; transition: opacity 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid; grid-template-rows: 1fr auto;
+    padding: 0 48px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 75% 35%, rgba(196,80,26,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 15% 75%, rgba(26,58,92,0.05) 0%, transparent 60%);
+  }
+  .hero-content {
+    display: flex; flex-direction: column; justify-content: center;
+    padding-top: 120px; position: relative; z-index: 1;
+  }
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 28px;
+    opacity: 0; animation: rise 0.8s 0.2s ease forwards;
+  }
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(72px, 12vw, 155px);
+    font-weight: 300; line-height: 0.9; letter-spacing: -0.02em;
+    opacity: 0; animation: rise 0.9s 0.35s ease forwards;
+    margin-bottom: 40px;
+  }
+  .hero-name em { font-style: italic; color: var(--accent); }
+
+  .hero-tagline {
+    display: grid; grid-template-columns: auto 1fr;
+    gap: 20px; align-items: center; max-width: 600px;
+    opacity: 0; animation: rise 0.9s 0.5s ease forwards;
+  }
+  .hero-tagline-line { width: 40px; height: 1px; background: var(--black); opacity: 0.25; }
+  .hero-tagline p { font-size: 15px; line-height: 1.8; color: var(--muted); }
+
+  .hero-tags {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 44px;
+    opacity: 0; animation: rise 0.9s 0.65s ease forwards;
+  }
+  .hero-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    padding: 8px 18px; border: 1px solid var(--border); border-radius: 2px;
+    color: var(--muted); transition: all 0.2s; cursor: default;
+  }
+  .hero-tag:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  .hero-bottom {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding: 32px 0; border-top: 1px solid var(--border);
+    position: relative; z-index: 1;
+    opacity: 0; animation: rise 0.9s 0.8s ease forwards;
+  }
+  .hero-scroll {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--muted); display: flex; align-items: center; gap: 12px;
+  }
+  .hero-scroll::before {
+    content: ''; width: 1px; height: 40px; background: var(--muted);
+    animation: pulse-line 2s infinite;
+  }
+  .hero-stats { display: flex; gap: 40px; }
+  .hero-stat { text-align: right; }
+  .hero-stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px; font-weight: 300; line-height: 1; color: var(--accent);
+  }
+  .hero-stat-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); margin-top: 4px;
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    background: var(--black); color: var(--offwhite);
+    padding: 18px 0; overflow: hidden; white-space: nowrap;
+  }
+  .marquee-inner { display: inline-block; animation: marquee 28s linear infinite; }
+  .marquee-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-style: italic; font-weight: 300; margin: 0 28px; opacity: 0.55;
+  }
+  .marquee-dot { color: var(--accent); font-style: normal; opacity: 1 !important; }
+
+  /* SECTION HELPERS */
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before { content: ''; width: 24px; height: 1px; background: var(--muted); }
+
+  /* ABOUT */
+  .about {
+    padding: 120px 48px;
+    display: grid; grid-template-columns: 1fr 1.5fr;
+    gap: 80px; align-items: start;
+    border-bottom: 1px solid var(--border);
+  }
+  .about-left h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 64px); font-weight: 300; line-height: 1.05;
+  }
+  .about-left h2 em { font-style: italic; color: var(--accent); }
+
+  .lmu-badge {
+    margin-top: 32px;
+    display: inline-flex; flex-direction: column; gap: 4px;
+    padding: 16px 20px;
+    border: 1px solid var(--border); border-radius: 2px;
+    background: white;
+  }
+  .lmu-school {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .lmu-degree {
+    font-size: 12px; color: var(--muted); line-height: 1.4;
+  }
+  .lmu-honors {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-top: 6px;
+  }
+
+  .about-right p {
+    font-size: 15px; line-height: 1.85; color: rgba(13,12,10,0.7); margin-bottom: 20px;
+  }
+  .about-right p strong { font-weight: 500; color: var(--black); }
+
+  .skills-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--border);
+  }
+  .skill-item { display: flex; flex-direction: column; gap: 7px; }
+  .skill-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .skill-bar { height: 2px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .skill-fill {
+    height: 100%; background: var(--accent); border-radius: 99px;
+    transform-origin: left; transform: scaleX(0);
+    transition: transform 1.1s ease;
+  }
+  .skill-fill.animate { transform: scaleX(1); }
+
+  /* CAMPAIGNS */
+  .campaigns {
+    padding: 120px 48px; border-bottom: 1px solid var(--border);
+  }
+  .campaigns-header {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 40px; margin-bottom: 72px; align-items: end;
+  }
+  .campaigns-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 64px); font-weight: 300; line-height: 1.05;
+  }
+  .campaigns-header h2 em { font-style: italic; color: var(--accent); }
+  .campaigns-header p { font-size: 14px; line-height: 1.75; color: var(--muted); }
+
+  .campaign-list { display: flex; flex-direction: column; }
+
+  .campaign-item {
+    display: grid; grid-template-columns: 64px 1fr auto;
+    gap: 32px; align-items: start;
+    padding: 36px 0; border-top: 1px solid var(--border);
+    transition: padding-left 0.3s ease;
+  }
+  .campaign-item:last-child { border-bottom: 1px solid var(--border); }
+  .campaign-item:hover { padding-left: 12px; }
+
+  .campaign-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; font-weight: 300; color: var(--muted); font-style: italic; padding-top: 4px;
+  }
+  .campaign-body h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 400; margin-bottom: 8px;
+  }
+  .campaign-body .context {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+  }
+  .campaign-body p {
+    font-size: 13px; line-height: 1.75; color: var(--muted); max-width: 540px;
+  }
+  .campaign-body ul {
+    margin-top: 12px; padding-left: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .campaign-body ul li {
+    font-size: 12px; color: var(--muted); line-height: 1.5;
+    padding-left: 14px; position: relative;
+  }
+  .campaign-body ul li::before {
+    content: '→'; position: absolute; left: 0;
+    color: var(--accent); font-size: 11px;
+  }
+
+  .campaign-tags { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; padding-top: 4px; }
+  .ctag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 4px 10px; border: 1px solid var(--border);
+    border-radius: 2px; color: var(--muted); white-space: nowrap;
+  }
+
+  /* EXPERIENCE */
+  .experience {
+    padding: 120px 48px; border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1.6fr; gap: 80px;
+  }
+  .experience-left h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 56px); font-weight: 300; line-height: 1.1;
+  }
+  .experience-left h2 em { font-style: italic; color: var(--accent); }
+  .experience-left p { margin-top: 20px; font-size: 14px; line-height: 1.75; color: var(--muted); }
+
+  .exp-list { display: flex; flex-direction: column; gap: 0; }
+  .exp-item {
+    padding: 32px 0; border-bottom: 1px solid var(--border);
+  }
+  .exp-item:first-child { padding-top: 0; }
+  .exp-meta {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .exp-role {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 17px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .exp-date {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); white-space: nowrap; padding-top: 3px;
+  }
+  .exp-company {
+    font-size: 13px; color: var(--accent); margin-bottom: 14px;
+    font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; font-size: 11px;
+  }
+  .exp-bullets { display: flex; flex-direction: column; gap: 7px; }
+  .exp-bullets li {
+    font-size: 13px; line-height: 1.6; color: rgba(13,12,10,0.65);
+    padding-left: 16px; position: relative; list-style: none;
+  }
+  .exp-bullets li::before {
+    content: '→'; position: absolute; left: 0;
+    color: var(--accent); font-size: 11px; top: 2px;
+  }
+  .exp-promoted {
+    display: inline-block; margin-bottom: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 3px 8px; background: rgba(196,80,26,0.08); color: var(--accent); border-radius: 2px;
+  }
+
+  /* AI EDGE */
+  .ai-edge {
+    padding: 100px 48px; border-bottom: 1px solid var(--border);
+    background: var(--black); color: var(--offwhite);
+  }
+  .ai-edge .section-label { color: rgba(244,241,236,0.35); }
+  .ai-edge .section-label::before { background: rgba(244,241,236,0.25); }
+  .ai-edge h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 64px); font-weight: 300; line-height: 1.1;
+    margin-bottom: 60px; max-width: 640px;
+  }
+  .ai-edge h2 em { font-style: italic; color: var(--accent); }
+  .ai-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(255,255,255,0.08); }
+  .ai-card {
+    background: var(--black); padding: 36px 28px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    transition: background 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .ai-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 2px; background: var(--accent);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .ai-card:hover::after { transform: scaleX(1); }
+  .ai-card:hover { background: rgba(255,255,255,0.03); }
+  .ai-icon { font-size: 28px; margin-bottom: 20px; }
+  .ai-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 12px; color: var(--offwhite);
+  }
+  .ai-desc { font-size: 13px; line-height: 1.75; color: rgba(244,241,236,0.5); }
+  .ai-tools {
+    margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .ai-tool {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 3px 8px; border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 2px; color: rgba(244,241,236,0.45);
+  }
+
+  /* CONTACT */
+  .contact {
+    padding: 120px 48px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .contact-left h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 7vw, 96px); font-weight: 300; line-height: 0.95; letter-spacing: -0.02em;
+  }
+  .contact-left h2 em { font-style: italic; color: var(--accent); }
+  .contact-right { display: flex; flex-direction: column; gap: 24px; }
+  .contact-right p { font-size: 15px; line-height: 1.8; color: var(--muted); }
+  .contact-links { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .contact-link {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 20px; border: 1px solid var(--border); border-radius: 2px;
+    text-decoration: none; color: var(--black);
+    font-family: 'Barlow Condensed', sans-serif; font-size: 13px;
+    font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .contact-link::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; background: var(--accent); transform: scaleY(0); transition: transform 0.2s;
+  }
+  .contact-link:hover::before { transform: scaleY(1); }
+  .contact-link:hover { padding-left: 28px; border-color: rgba(196,80,26,0.3); }
+  .contact-link span { opacity: 0.4; font-size: 18px; }
+
+  /* FOOTER */
+  footer {
+    background: var(--black); color: var(--offwhite);
+    padding: 36px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  footer p {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.35;
+  }
+  .footer-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 300; font-style: italic; opacity: 0.9 !important; letter-spacing: 0 !important;
+  }
+
+  /* FADE IN */
+  .fade-in { opacity: 0; transform: translateY(22px); transition: opacity 0.85s ease, transform 0.85s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* ANIMATIONS */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes pulse-line {
+    0%, 100% { opacity: 0.3; } 50% { opacity: 0.8; }
+  }
+
+  /* ESSAY */
+  .essay {
+    padding: 120px 48px;
+    border-bottom: 1px solid var(--border);
+    background: white;
+  }
+  .essay-inner { max-width: 740px; margin: 0 auto; }
+  .essay-header { margin-bottom: 56px; }
+  .essay-meta {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .essay-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 4px 10px; background: rgba(196,80,26,0.08);
+    color: var(--accent); border-radius: 2px;
+  }
+  .essay-date {
+    font-family: 'IBM Plex Mono', 'Barlow Condensed', monospace;
+    font-size: 11px; color: var(--muted); letter-spacing: 0.1em;
+  }
+  .essay-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 4.5vw, 52px);
+    font-weight: 400; line-height: 1.1; letter-spacing: -0.01em;
+    margin-bottom: 20px;
+  }
+  .essay-title em { font-style: italic; color: var(--accent); }
+  .essay-deck {
+    font-size: 17px; line-height: 1.8; color: rgba(13,12,10,0.6);
+    font-weight: 300; border-left: 3px solid var(--accent);
+    padding-left: 20px; margin-top: 24px;
+  }
+  .essay-body { display: flex; flex-direction: column; gap: 24px; }
+  .essay-body p {
+    font-size: 16px; line-height: 1.9; color: rgba(13,12,10,0.75);
+    font-weight: 300;
+  }
+  .essay-body p strong { font-weight: 500; color: var(--black); }
+  .essay-body p em { font-style: italic; }
+  .essay-subhead {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 600;
+    margin-top: 16px; margin-bottom: -8px;
+    letter-spacing: -0.01em;
+  }
+  .essay-highlight {
+    background: rgba(196,80,26,0.08);
+    padding: 2px 4px; border-radius: 2px;
+    color: var(--black); font-style: italic;
+  }
+  .essay-footer { margin-top: 48px; padding-top: 32px; }
+  .essay-footer-line { width: 100%; height: 1px; background: var(--border); margin-bottom: 20px; }
+  .essay-byline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 10px;
+    font-size: 11px !important;
+  }
+  .essay-sources {
+    font-size: 11px !important; color: var(--muted); line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero, .about, .campaigns, .experience, .ai-edge, .contact { padding-left: 24px; padding-right: 24px; }
+    .about, .experience, .contact { grid-template-columns: 1fr; gap: 48px; }
+    .campaigns-header, .skills-grid { grid-template-columns: 1fr; }
+    .ai-grid { grid-template-columns: 1fr; }
+    .campaign-item { grid-template-columns: 40px 1fr; }
+    .campaign-tags { display: none; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<nav>
+  <a href="#" class="nav-logo">Kelly Clifford</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#campaigns">Work</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#writing">Writing</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">Marketing Strategist · Storyteller · AI Practitioner</div>
+    <h1 class="hero-name">Kelly<br><em>Clifford</em></h1>
+    <div class="hero-tagline">
+      <div class="hero-tagline-line"></div>
+      <p>I build campaigns that are culturally relevant, data-informed, and emotionally resonant — using AI to deepen audience understanding and scale meaningful ideas with precision.</p>
+    </div>
+    <div class="hero-tags">
+      <div class="hero-tag">Brand Storytelling</div>
+      <div class="hero-tag">Consumer Insights</div>
+      <div class="hero-tag">AI-Powered Strategy</div>
+      <div class="hero-tag">Integrated Campaigns</div>
+      <div class="hero-tag">Cultural Intelligence</div>
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <div class="hero-scroll">Scroll to explore</div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">4×</div>
+        <div class="hero-stat-label">Dean's List</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">3</div>
+        <div class="hero-stat-label">Campaigns Built</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">14</div>
+        <div class="hero-stat-label">Team Managed</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span class="marquee-item">Brand Storytelling</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">AI-Powered Insights</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Consumer Psychology</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">D&AD New Blood</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Cultural Relevance</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Integrated Campaigns</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Loyola Marymount · M-School</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Brand Storytelling</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">AI-Powered Insights</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Consumer Psychology</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">D&AD New Blood</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Cultural Relevance</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Integrated Campaigns</span><span class="marquee-dot">·</span>
+    <span class="marquee-item">Loyola Marymount · M-School</span><span class="marquee-dot">·</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about fade-in" id="about">
+  <div class="about-left">
+    <div class="section-label">About</div>
+    <h2>Story.<br>Strategy.<br><em>Signal.</em></h2>
+    <div class="lmu-badge">
+      <div class="lmu-school">Loyola Marymount University</div>
+      <div class="lmu-degree">BBA Marketing · M-School Concentration<br>Class of 2027</div>
+      <div class="lmu-honors">★ Dean's List · Fall '23, '24 · Spring '25, Fall '25</div>
+    </div>
+  </div>
+  <div class="about-right">
+    <p>I'm a <strong>marketing strategist and storyteller</strong> at LMU's M-School, in my final stretch before graduation. My work sits at the intersection of creative narrative and strategic intelligence — and I'm actively integrating AI to go deeper than traditional marketing ever could.</p>
+    <p>I've built campaigns for real briefs — including a <strong>D&AD New Blood entry for L'Oréal</strong>, a purpose-driven product launch, and a fast fashion ethics app — all rooted in qualitative insight, cultural analysis, and brand positioning. My work isn't just conceptual. My <strong>Brain Pop campaign reached 300+ students</strong> on a $500 budget and generated real social impact.</p>
+    <p>In parallel, I lead a team of 14 at LMU's Office of Advancement — which means I've learned that the best storytelling isn't just for consumers. It's for <strong>every conversation that requires someone to believe in something.</strong></p>
+    <div class="skills-grid">
+      <div class="skill-item"><div class="skill-name">Brand Strategy</div><div class="skill-bar"><div class="skill-fill" data-w="0.93"></div></div></div>
+      <div class="skill-item"><div class="skill-name">Creative Concepting</div><div class="skill-bar"><div class="skill-fill" data-w="0.95"></div></div></div>
+      <div class="skill-item"><div class="skill-name">Consumer Insights</div><div class="skill-bar"><div class="skill-fill" data-w="0.88"></div></div></div>
+      <div class="skill-item"><div class="skill-name">AI Tools & Prompting</div><div class="skill-bar"><div class="skill-fill" data-w="0.82"></div></div></div>
+      <div class="skill-item"><div class="skill-name">Campaign Strategy</div><div class="skill-bar"><div class="skill-fill" data-w="0.90"></div></div></div>
+      <div class="skill-item"><div class="skill-name">Cultural Intelligence</div><div class="skill-bar"><div class="skill-fill" data-w="0.91"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CAMPAIGNS -->
+<section class="campaigns fade-in" id="campaigns">
+  <div class="campaigns-header">
+    <div>
+      <div class="section-label">Selected Work</div>
+      <h2>Campaigns<br>I've <em>built</em></h2>
+    </div>
+    <p>Three real projects, each grounded in research, shaped by cultural insight, and built to move people — not just metrics.</p>
+  </div>
+
+  <div class="campaign-list">
+
+    <div class="campaign-item">
+      <div class="campaign-num">001</div>
+      <div class="campaign-body">
+        <div class="context">D&AD New Blood Awards · L'Oréal · M-School 2026</div>
+        <h3>Redefining "I'm Worth It" for Modern Female Confidence</h3>
+        <p>Responded to a live international brief, reinterpreting L'Oréal's iconic platform through a cultural lens of modern womanhood. Conducted qualitative analysis of shifting confidence narratives across generations, then translated those insights into multi-platform executions.</p>
+        <ul>
+          <li>Cultural analysis of female confidence across generational cohorts</li>
+          <li>Integrated creative across video, social, digital, and experiential</li>
+          <li>Positioned against a live competitive brief for a global brand</li>
+        </ul>
+      </div>
+      <div class="campaign-tags">
+        <span class="ctag">Brand Positioning</span>
+        <span class="ctag">Cultural Strategy</span>
+        <span class="ctag">D&AD</span>
+      </div>
+    </div>
+
+    <div class="campaign-item">
+      <div class="campaign-num">002</div>
+      <div class="campaign-body">
+        <div class="context">M-School · Aug–Dec 2025</div>
+        <h3>Brain Pop — Purpose-Driven Brand Launch</h3>
+        <p>Identified a real market gap in focus-support products and built Brain Pop from the ground up: brand identity, messaging, go-to-market strategy, and a live $500 campus campaign that reached 300+ students and directed proceeds to LMU Disability Services.</p>
+        <ul>
+          <li>Built brand identity aligned with UN Sustainable Development Goal</li>
+          <li>Executed live go-to-market campaign on a $500 budget</li>
+          <li>Reached 300+ students through campus promotion and packaging</li>
+          <li>Generated real social impact via LMU Disability Services</li>
+        </ul>
+      </div>
+      <div class="campaign-tags">
+        <span class="ctag">Brand Launch</span>
+        <span class="ctag">GTM Strategy</span>
+        <span class="ctag">Social Impact</span>
+      </div>
+    </div>
+
+    <div class="campaign-item">
+      <div class="campaign-num">003</div>
+      <div class="campaign-body">
+        <div class="context">Marketing & Business Communications · Jan–May 2025</div>
+        <h3>Label Lens — Fast Fashion Ethics App Campaign</h3>
+        <p>Conceived and campaigned a mobile app addressing ethical concerns in fast fashion. Built a full strategic foundation: primary and secondary research, customer personas, SWOT analysis, and a promotional strategy including social and campus activations.</p>
+        <ul>
+          <li>Primary + secondary research into fast fashion consumer behavior</li>
+          <li>Built customer personas and full SWOT positioning</li>
+          <li>Designed social and campus activation strategy for awareness</li>
+        </ul>
+      </div>
+      <div class="campaign-tags">
+        <span class="ctag">Consumer Research</span>
+        <span class="ctag">App Concept</span>
+        <span class="ctag">Ethics</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience fade-in" id="experience">
+  <div class="experience-left">
+    <div class="section-label">Experience</div>
+    <h2>How I've<br>led &<br><em>grown</em></h2>
+    <p>Real leadership, real data, and real relationships — before I've even graduated.</p>
+  </div>
+  <div class="exp-list">
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div>
+          <div class="exp-role">Engagement Center Supervisor</div>
+          <div class="exp-company">LMU Office of Advancement</div>
+        </div>
+        <div class="exp-date">Jan 2026 – Present</div>
+      </div>
+      <div class="exp-promoted">↑ Promoted from Philanthropy Officer</div>
+      <ul class="exp-bullets">
+        <li>Supervise and mentor a team of 14 student callers managing 100+ outbound alumni calls daily</li>
+        <li>Track engagement metrics and manage complex alumni datasets in Excel and Mongoose</li>
+        <li>Drive strategic relationship management to strengthen long-term alumni loyalty and giving</li>
+      </ul>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div>
+          <div class="exp-role">Philanthropy Officer</div>
+          <div class="exp-company">LMU Office of Advancement</div>
+        </div>
+        <div class="exp-date">Aug – Dec 2025</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Conducted 60–100 outbound donor calls per shift to communicate university initiatives</li>
+        <li>Consistently met participation and pledge benchmarks through relationship-focused engagement</li>
+      </ul>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div>
+          <div class="exp-role">Student Assistant — Marketing</div>
+          <div class="exp-company">LMU Office of Student Conduct & Community Responsibility</div>
+        </div>
+        <div class="exp-date">Sep 2024 – May 2025</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Curated social media content and managed accounts to promote wellness resources</li>
+        <li>Developed campaign strategies to increase visibility and engagement among the student body</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- AI EDGE -->
+<section class="ai-edge fade-in">
+  <div class="section-label">My AI Advantage</div>
+  <h2>What AI lets me<br>do that I <em>couldn't</em><br>do before</h2>
+  <div class="ai-grid">
+    <div class="ai-card">
+      <div class="ai-icon">🔍</div>
+      <div class="ai-title">Audience Intelligence</div>
+      <div class="ai-desc">Using AI to analyze audience sentiment at scale — synthesizing social data, reviews, and cultural signals into insight that used to require a research team and weeks of work.</div>
+      <div class="ai-tools"><span class="ai-tool">Claude</span><span class="ai-tool">ChatGPT</span><span class="ai-tool">Qualtrics</span></div>
+    </div>
+    <div class="ai-card">
+      <div class="ai-icon">🎯</div>
+      <div class="ai-title">Strategic Ideation</div>
+      <div class="ai-desc">Prompting AI to stress-test brand positioning, generate creative territory options, and pressure-check campaign logic — so I arrive at stronger ideas faster, then apply human editorial judgment.</div>
+      <div class="ai-tools"><span class="ai-tool">Claude</span><span class="ai-tool">Gemini</span></div>
+    </div>
+    <div class="ai-card">
+      <div class="ai-icon">📊</div>
+      <div class="ai-title">Data-to-Story</div>
+      <div class="ai-desc">Translating raw engagement metrics and survey data (Excel, Mongoose, Qualtrics) into narrative insight — using AI to find the story hiding inside the numbers.</div>
+      <div class="ai-tools"><span class="ai-tool">Excel</span><span class="ai-tool">ChatGPT</span><span class="ai-tool">Canva</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ESSAY -->
+<section class="essay fade-in" id="writing">
+  <div class="essay-inner">
+    <div class="essay-header">
+      <div class="section-label">Thought Piece</div>
+      <div class="essay-meta">
+        <span class="essay-tag">AI & Brand Strategy</span>
+        <span class="essay-date">February 2026 · Written with Claude</span>
+      </div>
+      <h2 class="essay-title">The Storyteller's Edge:<br><em>Why AI Needs Human Narrative to Actually Work</em></h2>
+      <p class="essay-deck">Artificial intelligence is reshaping how brands reach consumers. But the data reveals a paradox: the more AI is used, the harder it is to be believed. Here's what that means for the future of brand storytelling — and why the strategists who can hold both will win.</p>
+    </div>
+
+    <div class="essay-body">
+
+      <p>There's a version of the AI-in-marketing story that goes like this: efficiency arrives, creativity scales, personalization becomes infinite, and brands live happily ever after in a data-optimized kingdom. It's a clean narrative. It's also incomplete.</p>
+
+      <p>The more honest version is messier — and more interesting. <span class="essay-highlight">The same technology promising to close the gap between brands and consumers is, in many cases, widening it.</span> Understanding why that's happening, and what to do about it, is one of the most consequential questions facing anyone who works at the intersection of marketing and meaning.</p>
+
+      <h3 class="essay-subhead">The Personalization Paradox</h3>
+
+      <p>Consider this: <strong>92% of marketing professionals</strong> now use AI in their day-to-day workflows, according to a 2025 SAP Emarsys survey. The efficiency gains are real. Campaigns deploy faster. Content scales. Targeting sharpens. And yet, despite all this intelligence, <strong>40% of consumers report that brands still don't "get" them</strong> — a figure that's risen 15 points in a single year. Meanwhile, 60% say the emails they receive are largely irrelevant.</p>
+
+      <p>That's not a minor failing. That's a system working against its own stated purpose. The tools designed to create intimacy are generating distance instead.</p>
+
+      <p>The Nuremberg Institute for Market Decisions put the trust question more bluntly: when consumers were told content was AI-generated, their trust and engagement dropped — even when the content itself was technically identical to human-created work. AI-made content faces what researchers are now calling a <em>"trust penalty"</em> — a gut-level wariness that no amount of algorithmic polish can dissolve.</p>
+
+      <h3 class="essay-subhead">What the Data Actually Says About Trust</h3>
+
+      <p>The trust picture in 2025 is genuinely contradictory, and that contradiction is worth sitting with. On one hand, <strong>57% of consumers say they trust brands more when AI is part of the experience</strong>, according to Optimove's 2025 AI Marketing Trust Report — a striking reversal from previous years. On the other, the same consumers increasingly expect AI to be there, with 87% saying they can already tell when a company is using it.</p>
+
+      <p>What this suggests isn't that AI hurts trust or helps it in some absolute sense. It's more nuanced: <strong>transparency without authenticity doesn't solve anything.</strong> You can disclose AI's role in your marketing, and consumers will accept it — but only if the underlying story still feels human, specific, and true. The 2025 Edelman Trust Barometer confirms this from a different angle: <strong>73% of consumers say their trust in a brand increases when it authentically reflects today's culture.</strong> Only 27% say they'd trust a brand more for ignoring culture and focusing purely on product.</p>
+
+      <p>Culture, in other words, is not decoration. It's infrastructure. And AI, for all its capability, cannot feel culture from the inside.</p>
+
+      <h3 class="essay-subhead">The Actual Opportunity</h3>
+
+      <p>None of this is an argument against AI in brand storytelling. It's an argument for using it correctly — which requires understanding what AI is genuinely good at versus what it can only approximate.</p>
+
+      <p>AI is extraordinary at synthesis. It can analyze thousands of social comments and surface emotional patterns that would take a human analyst weeks. It can identify which words in a brand's copy generate trust versus skepticism. It can run synthetic audience tests — simulating how a specific demographic will respond to a campaign concept before a dollar is spent. These capabilities compress the research timeline in ways that change what's possible for a marketing team of any size.</p>
+
+      <p>But <strong>AI cannot do the thing that makes storytelling actually work: it cannot determine which truth to tell, or when vulnerability becomes a competitive advantage, or how a cultural moment is shifting before the data catches up to it.</strong> Those judgments require someone who understands what it feels like to be the audience — who has lived inside the cultural context the brand is trying to enter.</p>
+
+      <p>The California Management Review puts the challenge precisely: audiences now deploy an average of <strong>3.9 authenticity signals per judgment</strong> when assessing brand content. They're not looking for one sign of realness — they're cross-referencing multiple cues simultaneously. Does the brand's messaging match its actions? Does the voice feel consistent? Is there a visible human perspective animating the work? When any one signal can be faked, coherence across all of them becomes the new proof of authenticity.</p>
+
+      <h3 class="essay-subhead">A New Kind of Strategist</h3>
+
+      <p>What emerges from all of this is a portrait of a new kind of marketing strategist — one who doesn't choose between the data and the story, but moves fluidly between both. Someone who can prompt an AI tool to surface consumer sentiment at scale and then sit with that data long enough to hear what it's actually saying emotionally. Someone who understands that the insight is never in the spreadsheet — it's in the interpretation.</p>
+
+      <p>This is not a futuristic role. It's an urgent one. Marketing leaders in 2025 are explicitly calling for a return to brand building over performance marketing — a direct response to audiences fatigued by hyper-optimized campaigns that no longer move them. The brands winning right now are not the ones with the most sophisticated AI stack. They're the ones that figured out how to use intelligence to inform a more human story.</p>
+
+      <p>The question isn't whether AI belongs in brand storytelling. It clearly does. The question is who gets to hold the pen — and whether they understand that <span class="essay-highlight">the real work of a brand has never been about the message. It's always been about the meaning.</span></p>
+
+      <div class="essay-footer">
+        <div class="essay-footer-line"></div>
+        <p class="essay-byline">Written by Kelly Clifford · Research conducted and synthesized with Claude (Anthropic) · February 2026</p>
+        <p class="essay-sources">Sources: Optimove 2025 AI Marketing Trust &amp; Engagement Report · 2025 Edelman Trust Barometer: Brand Trust · Nuremberg Institute for Market Decisions · SAP Emarsys Consumer Research · California Management Review: Authenticity in the Age of AI · Admind Agency / Marketing Agent Blog</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact fade-in" id="contact">
+  <div class="contact-left">
+    <div class="section-label">Let's Connect</div>
+    <h2>Let's<br>make<br>some<br><em>noise.</em></h2>
+  </div>
+  <div class="contact-right">
+    <p>I'm actively looking for opportunities in AI-driven marketing, brand strategy, and consumer insights — internships, new-grad roles, or collaborations. If you're building something that needs both a storyteller and a strategist, let's talk.</p>
+    <p style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);">Los Angeles, CA · Open to relocation</p>
+    <div class="contact-links">
+      <a href="mailto:kellyclifford777@gmail.com" class="contact-link">
+        kellyclifford777@gmail.com <span>→</span>
+      </a>
+      <a href="https://linkedin.com/in/kellynoreenclifford" class="contact-link" target="_blank">
+        LinkedIn ↗ <span></span>
+      </a>
+      <a href="#" class="contact-link">
+        Download Résumé <span>↓</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="footer-name">Kelly Clifford</p>
+  <p>© 2025 · Built with Claude · Los Angeles, CA</p>
+  <p>Storyteller × Strategist × AI</p>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 80);
+  });
+  document.querySelectorAll('a, .hero-tag, .ai-card, .campaign-item').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+      ring.style.width = '56px'; ring.style.height = '56px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      ring.style.width = '36px'; ring.style.height = '36px';
+    });
+  });
+
+  // Scroll fade + skill bars
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        e.target.querySelectorAll('.skill-fill').forEach(bar => {
+          setTimeout(() => { bar.style.transform = `scaleX(${bar.dataset.w})`; }, 300);
+        });
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
